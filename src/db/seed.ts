@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 import { connectDatabase, sequelize } from '../config/database';
-import { Category, PartnerProfile, Product, SiteSetting, User } from '../models';
+import { Category, Coupon, PartnerProfile, Product, ServiceZone, SiteSetting, User } from '../models';
 import { generateReferralCode, slugify } from '../utils/helpers';
 import { DEFAULT_SETTINGS } from '../utils/settings';
 
@@ -159,6 +159,31 @@ async function runSeed() {
         isFeatured: prod.isFeatured,
       },
     });
+  }
+
+
+  // 7. Seed Quick-Delivery Service Zones (sample pincodes; owner can manage in /admin)
+  const SEED_ZONES = [
+    { pincode: '700001', areaName: 'Dalhousie / BBD Bagh', city: 'Kolkata', etaMinutes: 12 },
+    { pincode: '700016', areaName: 'Park Street', city: 'Kolkata', etaMinutes: 14 },
+    { pincode: '700091', areaName: 'Salt Lake Sector V', city: 'Kolkata', etaMinutes: 15 },
+    { pincode: '700156', areaName: 'New Town', city: 'Kolkata', etaMinutes: 18 },
+    { pincode: '560001', areaName: 'MG Road', city: 'Bengaluru', etaMinutes: 12 },
+    { pincode: '400001', areaName: 'Fort', city: 'Mumbai', etaMinutes: 15 },
+    { pincode: '110001', areaName: 'Connaught Place', city: 'New Delhi', etaMinutes: 14 },
+  ];
+  for (const z of SEED_ZONES) {
+    await ServiceZone.findOrCreate({ where: { pincode: z.pincode }, defaults: { ...z, isServiceable: true } });
+  }
+
+  // 8. Seed Promo Coupons (owner can add/disable in /admin)
+  const SEED_COUPONS = [
+    { code: 'WELCOME50', description: '₹50 off on your order above ₹299', discountType: 'flat' as const, discountValue: 50, minOrderAmount: 299, maxDiscount: null },
+    { code: 'FRESH15', description: '15% off up to ₹150 on orders above ₹499', discountType: 'percent' as const, discountValue: 15, minOrderAmount: 499, maxDiscount: 150 },
+    { code: 'EXPRESS20', description: 'Flat ₹20 off on orders above ₹199', discountType: 'flat' as const, discountValue: 20, minOrderAmount: 199, maxDiscount: null },
+  ];
+  for (const c of SEED_COUPONS) {
+    await Coupon.findOrCreate({ where: { code: c.code }, defaults: { ...c, isActive: true } });
   }
 
   console.log('Seed complete!');

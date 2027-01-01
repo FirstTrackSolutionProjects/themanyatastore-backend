@@ -1,6 +1,8 @@
 import { Router, type Request, type Response } from 'express';
 import {
   Category,
+  Coupon,
+  ServiceZone,
   ContactMessage,
   Order,
   OrderItem,
@@ -405,6 +407,103 @@ router.put('/settings', async (req: Request, res: Response, next) => {
     }
 
     res.json(await getSettingsMap());
+  } catch (err) {
+    next(err);
+  }
+});
+
+
+// Coupons management
+router.get('/coupons', async (_req: Request, res: Response, next) => {
+  try {
+    const coupons = await Coupon.findAll({ order: [['createdAt', 'DESC']] });
+    res.json(coupons);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/coupons', async (req: Request, res: Response, next) => {
+  try {
+    const body = (req.body || {}) as Record<string, unknown>;
+    const code = typeof body.code === 'string' ? body.code.trim().toUpperCase() : '';
+    const discountValue = Number(body.discountValue);
+    if (!code || !Number.isFinite(discountValue) || discountValue <= 0) {
+      res.status(400).json({ error: 'Valid coupon code and positive discount value are required.' });
+      return;
+    }
+    const created = await Coupon.create({
+      code,
+      description: typeof body.description === 'string' ? body.description.trim() : null,
+      discountType: body.discountType === 'percent' ? 'percent' : 'flat',
+      discountValue,
+      minOrderAmount: Number(body.minOrderAmount) || 0,
+      maxDiscount: body.maxDiscount ? Number(body.maxDiscount) : null,
+      usageLimit: body.usageLimit ? Number(body.usageLimit) : null,
+      isActive: body.isActive !== undefined ? Boolean(body.isActive) : true,
+    });
+    res.status(201).json(created);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.patch('/coupons/:id', async (req: Request, res: Response, next) => {
+  try {
+    const coupon = await Coupon.findByPk(Number(req.params.id));
+    if (!coupon) {
+      res.status(404).json({ error: 'Coupon not found.' });
+      return;
+    }
+    const body = (req.body || {}) as { isActive?: unknown };
+    if (body.isActive !== undefined) coupon.isActive = Boolean(body.isActive);
+    await coupon.save();
+    res.json(coupon);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Service Zones management (quick-delivery pincodes & ETAs)
+router.get('/zones', async (_req: Request, res: Response, next) => {
+  try {
+    const zones = await ServiceZone.findAll({ order: [['city', 'ASC'], ['pincode', 'ASC']] });
+    res.json(zones);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/zones', async (req: Request, res: Response, next) => {
+  try {
+    const body = (req.body || {}) as Record<string, unknown>;
+    const pincode = typeof body.pincode === 'string' ? body.pincode.trim() : '';
+    const areaName = typeof body.areaName === 'string' ? body.areaName.trim() : '';
+    const city = typeof body.city === 'string' ? body.city.trim() : '';
+    const etaMinutes = Number(body.etaMinutes) || 15;
+    if (!/^\d{6}$/.test(pincode) || !areaName || !city) {
+      res.status(400).json({ error: 'Valid 6-digit pincode, areaName, and city are required.' });
+      return;
+    }
+    const zone = await ServiceZone.create({ pincode, areaName, city, etaMinutes, isServiceable: true });
+    res.status(201).json(zone);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.patch('/zones/:id', async (req: Request, res: Response, next) => {
+  try {
+    const zone = await ServiceZone.findByPk(Number(req.params.id));
+    if (!zone) {
+      res.status(404).json({ error: 'Service zone not found.' });
+      return;
+    }
+    const body = (req.body || {}) as { isServiceable?: unknown; etaMinutes?: unknown };
+    if (body.isServiceable !== undefined) zone.isServiceable = Boolean(body.isServiceable);
+    if (body.etaMinutes !== undefined) zone.etaMinutes = Math.max(5, Number(body.etaMinutes) || 15);
+    await zone.save();
+    res.json(zone);
   } catch (err) {
     next(err);
   }

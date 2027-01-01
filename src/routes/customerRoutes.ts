@@ -1,5 +1,5 @@
 import { Router, type Request, type Response } from 'express';
-import { Order, OrderItem, Referral, User } from '../models';
+import { Address, Order, OrderItem, Referral, User } from '../models';
 import { authenticate } from '../middleware/auth';
 
 const router = Router();
@@ -128,6 +128,77 @@ router.put('/profile', async (req: Request, res: Response, next) => {
       referralCode: user.referralCode,
       rewardPoints: user.rewardPoints,
     });
+  } catch (err) {
+    next(err);
+  }
+});
+
+
+// GET /api/customer/addresses
+router.get('/addresses', async (req: Request, res: Response, next) => {
+  try {
+    const addresses = await Address.findAll({
+      where: { userId: req.user!.id },
+      order: [['isDefault', 'DESC'], ['createdAt', 'DESC']],
+    });
+    res.json(addresses);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/customer/addresses
+router.post('/addresses', async (req: Request, res: Response, next) => {
+  try {
+    const body = (req.body || {}) as {
+      label?: unknown;
+      line1?: unknown;
+      landmark?: unknown;
+      city?: unknown;
+      pincode?: unknown;
+      phone?: unknown;
+      isDefault?: unknown;
+    };
+    const line1 = typeof body.line1 === 'string' ? body.line1.trim() : '';
+    const city = typeof body.city === 'string' ? body.city.trim() : '';
+    const pincode = typeof body.pincode === 'string' ? body.pincode.trim() : '';
+
+    if (line1.length < 5 || !city || !/^\d{6}$/.test(pincode)) {
+      res.status(400).json({ error: 'Please provide a valid address line, city, and 6-digit pincode.' });
+      return;
+    }
+
+    const isDefault = Boolean(body.isDefault);
+    if (isDefault) {
+      await Address.update({ isDefault: false }, { where: { userId: req.user!.id } });
+    }
+
+    const created = await Address.create({
+      userId: req.user!.id,
+      label: typeof body.label === 'string' && body.label.trim() ? body.label.trim() : 'Home',
+      line1,
+      landmark: typeof body.landmark === 'string' && body.landmark.trim() ? body.landmark.trim() : null,
+      city,
+      pincode,
+      phone: typeof body.phone === 'string' && body.phone.trim() ? body.phone.trim() : null,
+      isDefault,
+    });
+    res.status(201).json(created);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// DELETE /api/customer/addresses/:id
+router.delete('/addresses/:id', async (req: Request, res: Response, next) => {
+  try {
+    const addr = await Address.findOne({ where: { id: Number(req.params.id), userId: req.user!.id } });
+    if (!addr) {
+      res.status(404).json({ error: 'Address not found.' });
+      return;
+    }
+    await addr.destroy();
+    res.json({ message: 'Address removed.', id: addr.id });
   } catch (err) {
     next(err);
   }

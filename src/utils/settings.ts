@@ -14,6 +14,8 @@ export const DEFAULT_SETTINGS: Array<{
   { key: 'heroSubtitle', value: 'Shop vegetables, dairy, snacks, bakery, personal care and everyday staples from Manyatamart, all at fair prices.', type: 'string', description: 'Hero subtitle copy' },
   { key: 'freeDeliveryThreshold', value: '499', type: 'number', description: 'Order subtotal threshold for free delivery (INR)' },
   { key: 'deliveryFee', value: '40', type: 'number', description: 'Standard delivery fee below threshold (INR)' },
+  { key: 'handlingFee', value: '5', type: 'number', description: 'Small handling & packaging fee (INR)' },
+  { key: 'defaultEtaMinutes', value: '15', type: 'number', description: 'Default quick-delivery ETA in minutes' },
   { key: 'supportEmail', value: 'support@themanyatastore.com', type: 'string', description: 'Customer support email' },
   { key: 'supportPhone', value: '', type: 'string', description: 'Customer support phone number' },
   { key: 'hideNonGroceryCategories', value: 'false', type: 'boolean', description: 'Hide non-grocery categories on storefront' },

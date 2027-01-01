@@ -180,6 +180,11 @@ export class Order extends Model<InferAttributes<Order>, InferCreationAttributes
   declare customerPhone: CreationOptional<string | null>;
   declare subtotal: number;
   declare deliveryFee: number;
+  declare handlingFee: CreationOptional<number>;
+  declare discountAmount: CreationOptional<number>;
+  declare couponCode: CreationOptional<string | null>;
+  declare deliverySlot: CreationOptional<string>;
+  declare estimatedEtaMinutes: CreationOptional<number>;
   declare total: number;
   declare notes: CreationOptional<string | null>;
   declare createdAt: CreationOptional<Date>;
@@ -215,6 +220,11 @@ Order.init(
     customerPhone: { type: DataTypes.STRING(30), allowNull: true },
     subtotal: { type: DataTypes.DECIMAL(10, 2), allowNull: false },
     deliveryFee: { type: DataTypes.DECIMAL(10, 2), allowNull: false },
+    handlingFee: { type: DataTypes.DECIMAL(10, 2), allowNull: false, defaultValue: 0 },
+    discountAmount: { type: DataTypes.DECIMAL(10, 2), allowNull: false, defaultValue: 0 },
+    couponCode: { type: DataTypes.STRING(40), allowNull: true },
+    deliverySlot: { type: DataTypes.STRING(80), allowNull: false, defaultValue: 'Express (10–20 mins)' },
+    estimatedEtaMinutes: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 15 },
     total: { type: DataTypes.DECIMAL(10, 2), allowNull: false },
     notes: { type: DataTypes.TEXT, allowNull: true },
     createdAt: DataTypes.DATE,
@@ -420,6 +430,101 @@ ProductReview.init(
   { sequelize, tableName: 'product_reviews' }
 );
 
+
+export class Address extends Model<InferAttributes<Address>, InferCreationAttributes<Address>> {
+  declare id: CreationOptional<number>;
+  declare userId: number;
+  declare label: CreationOptional<string>;
+  declare line1: string;
+  declare landmark: CreationOptional<string | null>;
+  declare city: string;
+  declare pincode: string;
+  declare phone: CreationOptional<string | null>;
+  declare isDefault: CreationOptional<boolean>;
+  declare createdAt: CreationOptional<Date>;
+  declare updatedAt: CreationOptional<Date>;
+}
+
+Address.init(
+  {
+    id: { type: DataTypes.INTEGER.UNSIGNED, autoIncrement: true, primaryKey: true },
+    userId: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false },
+    label: { type: DataTypes.STRING(40), allowNull: false, defaultValue: 'Home' },
+    line1: { type: DataTypes.STRING(255), allowNull: false },
+    landmark: { type: DataTypes.STRING(180), allowNull: true },
+    city: { type: DataTypes.STRING(100), allowNull: false },
+    pincode: { type: DataTypes.STRING(12), allowNull: false },
+    phone: { type: DataTypes.STRING(30), allowNull: true },
+    isDefault: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+    createdAt: DataTypes.DATE,
+    updatedAt: DataTypes.DATE,
+  },
+  { sequelize, tableName: 'addresses' }
+);
+
+export class Coupon extends Model<InferAttributes<Coupon>, InferCreationAttributes<Coupon>> {
+  declare id: CreationOptional<number>;
+  declare code: string;
+  declare description: CreationOptional<string | null>;
+  declare discountType: 'percent' | 'flat';
+  declare discountValue: number;
+  declare minOrderAmount: CreationOptional<number>;
+  declare maxDiscount: CreationOptional<number | null>;
+  declare usageLimit: CreationOptional<number | null>;
+  declare usedCount: CreationOptional<number>;
+  declare isActive: CreationOptional<boolean>;
+  declare expiresAt: CreationOptional<Date | null>;
+  declare createdAt: CreationOptional<Date>;
+  declare updatedAt: CreationOptional<Date>;
+}
+
+Coupon.init(
+  {
+    id: { type: DataTypes.INTEGER.UNSIGNED, autoIncrement: true, primaryKey: true },
+    code: { type: DataTypes.STRING(40), allowNull: false, unique: true },
+    description: { type: DataTypes.STRING(255), allowNull: true },
+    discountType: { type: DataTypes.ENUM('percent', 'flat'), allowNull: false, defaultValue: 'flat' },
+    discountValue: { type: DataTypes.DECIMAL(10, 2), allowNull: false },
+    minOrderAmount: { type: DataTypes.DECIMAL(10, 2), allowNull: false, defaultValue: 0 },
+    maxDiscount: { type: DataTypes.DECIMAL(10, 2), allowNull: true },
+    usageLimit: { type: DataTypes.INTEGER.UNSIGNED, allowNull: true },
+    usedCount: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, defaultValue: 0 },
+    isActive: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
+    expiresAt: { type: DataTypes.DATE, allowNull: true },
+    createdAt: DataTypes.DATE,
+    updatedAt: DataTypes.DATE,
+  },
+  { sequelize, tableName: 'coupons' }
+);
+
+export class ServiceZone extends Model<
+  InferAttributes<ServiceZone>,
+  InferCreationAttributes<ServiceZone>
+> {
+  declare id: CreationOptional<number>;
+  declare pincode: string;
+  declare areaName: string;
+  declare city: string;
+  declare etaMinutes: CreationOptional<number>;
+  declare isServiceable: CreationOptional<boolean>;
+  declare createdAt: CreationOptional<Date>;
+  declare updatedAt: CreationOptional<Date>;
+}
+
+ServiceZone.init(
+  {
+    id: { type: DataTypes.INTEGER.UNSIGNED, autoIncrement: true, primaryKey: true },
+    pincode: { type: DataTypes.STRING(12), allowNull: false, unique: true },
+    areaName: { type: DataTypes.STRING(120), allowNull: false },
+    city: { type: DataTypes.STRING(100), allowNull: false },
+    etaMinutes: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, defaultValue: 15 },
+    isServiceable: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
+    createdAt: DataTypes.DATE,
+    updatedAt: DataTypes.DATE,
+  },
+  { sequelize, tableName: 'service_zones' }
+);
+
 // Associations
 User.hasOne(PartnerProfile, { foreignKey: 'userId', as: 'partnerProfile', onDelete: 'CASCADE' });
 PartnerProfile.belongsTo(User, { foreignKey: 'userId', as: 'user' });
@@ -451,5 +556,8 @@ PartnerTicket.belongsTo(User, { foreignKey: 'partnerId', as: 'partner' });
 
 Product.hasMany(ProductReview, { foreignKey: 'productId', as: 'reviews', onDelete: 'CASCADE' });
 ProductReview.belongsTo(Product, { foreignKey: 'productId', as: 'product' });
+
+User.hasMany(Address, { foreignKey: 'userId', as: 'addresses', onDelete: 'CASCADE' });
+Address.belongsTo(User, { foreignKey: 'userId', as: 'user' });
 
 export { sequelize };

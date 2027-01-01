@@ -16,6 +16,8 @@ import partnerRoutes from './routes/partnerRoutes';
 import adminRoutes from './routes/adminRoutes';
 import contactRoutes from './routes/contactRoutes';
 import settingsRoutes from './routes/settingsRoutes';
+import zoneRoutes from './routes/zoneRoutes';
+import couponRoutes from './routes/couponRoutes';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 
 const app = express();
@@ -76,6 +78,8 @@ app.use('/categories', categoryRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/settings', settingsRoutes);
+app.use('/api/zones', zoneRoutes);
+app.use('/api/coupons', couponRoutes);
 app.use('/api/contact', contactRoutes);
 
 // Authenticated customer routes

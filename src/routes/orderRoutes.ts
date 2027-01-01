@@ -1,14 +1,14 @@
 import { Router, type Request, type Response } from 'express';
-import { Order, OrderItem, Product, Referral, User, sequelize } from '../models';
+import { Coupon, Order, OrderItem, Product, Referral, ServiceZone, User, sequelize } from '../models';
 import { authenticate } from '../middleware/auth';
 import { generateOrderNumber } from '../utils/helpers';
 import { getSettingsMap } from '../utils/settings';
+import { calculateCouponDiscount } from './couponRoutes';
 
 const router = Router();
-
 router.use(authenticate);
 
-// GET /api/orders (returns current user's orders)
+// GET /api/orders
 router.get('/', async (req: Request, res: Response, next) => {
   try {
     const orders = await Order.findAll({
@@ -22,7 +22,7 @@ router.get('/', async (req: Request, res: Response, next) => {
   }
 });
 
-// POST /api/orders (atomic transaction: validates stock, decrements stock, computes totals server-side, rewards referral on first order)
+// POST /api/orders (atomic transaction: validates stock, decrements stock, applies coupon, computes handling/delivery/ETA server-side)
 router.post('/', async (req: Request, res: Response, next) => {
   try {
     const body = (req.body || {}) as {
@@ -32,6 +32,8 @@ router.post('/', async (req: Request, res: Response, next) => {
       shippingPincode?: unknown;
       customerPhone?: unknown;
       paymentMethod?: unknown;
+      couponCode?: unknown;
+      deliverySlot?: unknown;
       notes?: unknown;
     };
 
@@ -46,9 +48,22 @@ router.post('/', async (req: Request, res: Response, next) => {
       return;
     }
 
+    const shippingPincode = typeof body.shippingPincode === 'string' ? body.shippingPincode.trim() : null;
     const settings = await getSettingsMap();
     const freeDeliveryThreshold = Number(settings.freeDeliveryThreshold) || 499;
     const standardDeliveryFee = Number(settings.deliveryFee) || 40;
+    const handlingFee = Number(settings.handlingFee) || 0;
+    let estimatedEtaMinutes = Number(settings.defaultEtaMinutes) || 15;
+
+    if (shippingPincode && /^\d{6}$/.test(shippingPincode)) {
+      const zone = await ServiceZone.findOne({ where: { pincode: shippingPincode, isServiceable: true } });
+      if (zone) estimatedEtaMinutes = zone.etaMinutes;
+    }
+
+    const deliverySlot =
+      typeof body.deliverySlot === 'string' && body.deliverySlot.trim()
+        ? body.deliverySlot.trim()
+        : `Express (${estimatedEtaMinutes} mins)`;
 
     const createdOrder = await sequelize.transaction(async (t) => {
       let subtotal = 0;
@@ -104,8 +119,30 @@ router.post('/', async (req: Request, res: Response, next) => {
         });
       }
 
+      let discountAmount = 0;
+      let appliedCouponCode: string | null = null;
+      const rawCode = typeof body.couponCode === 'string' ? body.couponCode.trim().toUpperCase() : '';
+      if (rawCode) {
+        const coupon = await Coupon.findOne({ where: { code: rawCode }, transaction: t, lock: t.LOCK.UPDATE });
+        if (!coupon) {
+          const err = new Error(`Coupon "${rawCode}" is invalid.`) as Error & { statusCode: number };
+          err.statusCode = 400;
+          throw err;
+        }
+        const check = calculateCouponDiscount(coupon, subtotal);
+        if (!check.valid) {
+          const err = new Error(check.error || 'Coupon cannot be applied.') as Error & { statusCode: number };
+          err.statusCode = 400;
+          throw err;
+        }
+        discountAmount = check.discountAmount;
+        appliedCouponCode = coupon.code;
+        coupon.usedCount += 1;
+        await coupon.save({ transaction: t });
+      }
+
       const deliveryFee = subtotal >= freeDeliveryThreshold ? 0 : standardDeliveryFee;
-      const total = Number((subtotal + deliveryFee).toFixed(2));
+      const total = Number(Math.max(0, subtotal - discountAmount + deliveryFee + handlingFee).toFixed(2));
 
       const order = await Order.create(
         {
@@ -116,13 +153,18 @@ router.post('/', async (req: Request, res: Response, next) => {
           paymentStatus: 'pending',
           shippingAddress,
           shippingCity: typeof body.shippingCity === 'string' ? body.shippingCity.trim() || null : null,
-          shippingPincode: typeof body.shippingPincode === 'string' ? body.shippingPincode.trim() || null : null,
+          shippingPincode,
           customerPhone:
             typeof body.customerPhone === 'string' && body.customerPhone.trim()
               ? body.customerPhone.trim()
               : req.user!.phone ?? null,
           subtotal,
           deliveryFee,
+          handlingFee,
+          discountAmount,
+          couponCode: appliedCouponCode,
+          deliverySlot,
+          estimatedEtaMinutes,
           total,
           notes: typeof body.notes === 'string' ? body.notes.trim() || null : null,
         },
@@ -133,7 +175,7 @@ router.post('/', async (req: Request, res: Response, next) => {
         await OrderItem.create({ orderId: order.id, ...rec }, { transaction: t });
       }
 
-      // Credit referral reward on the referred user's first order
+      // Credit referral reward on first order
       const pendingReferral = await Referral.findOne({
         where: { referredUserId: req.user!.id, rewarded: false },
         transaction: t,
@@ -143,22 +185,11 @@ router.post('/', async (req: Request, res: Response, next) => {
         pendingReferral.rewardedAt = new Date();
         await pendingReferral.save({ transaction: t });
 
-        await User.increment('rewardPoints', {
-          by: pendingReferral.referrerPoints,
-          where: { id: pendingReferral.referrerId },
-          transaction: t,
-        });
-        await User.increment('rewardPoints', {
-          by: pendingReferral.referredPoints,
-          where: { id: req.user!.id },
-          transaction: t,
-        });
+        await User.increment('rewardPoints', { by: pendingReferral.referrerPoints, where: { id: pendingReferral.referrerId }, transaction: t });
+        await User.increment('rewardPoints', { by: pendingReferral.referredPoints, where: { id: req.user!.id }, transaction: t });
       }
 
-      return Order.findByPk(order.id, {
-        include: [{ model: OrderItem, as: 'items' }],
-        transaction: t,
-      });
+      return Order.findByPk(order.id, { include: [{ model: OrderItem, as: 'items' }], transaction: t });
     });
 
     res.status(201).json(createdOrder);
