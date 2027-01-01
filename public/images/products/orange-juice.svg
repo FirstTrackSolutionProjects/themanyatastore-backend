@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFEDD5" />
+      <stop offset="100%" stop-color="#FFFFFF" />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" rx="32" fill="url(#bg)" />
+  <circle cx="200" cy="175" r="105" fill="#FFFFFF" fill-opacity="0.75" />
+  <text x="200" y="205" font-size="112" text-anchor="middle" dominant-baseline="middle">🍊</text>
+  <rect x="140" y="302" width="120" height="34" rx="17" fill="#EA580C" />
+  <text x="200" y="324" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">1 LITRE</text>
+  <text x="200" y="366" font-family="Arial, sans-serif" font-size="16" font-weight="600" fill="#334155" text-anchor="middle">Beverages</text>
+</svg>

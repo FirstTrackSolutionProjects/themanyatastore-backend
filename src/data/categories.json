@@ -1,0 +1,50 @@
+[
+  {
+    "id": 1,
+    "name": "Groceries"
+  },
+  {
+    "id": 2,
+    "name": "Dairy"
+  },
+  {
+    "id": 3,
+    "name": "Snacks"
+  },
+  {
+    "id": 4,
+    "name": "Beverages"
+  },
+  {
+    "id": 5,
+    "name": "Dessert & Bakery"
+  },
+  {
+    "id": 6,
+    "name": "Fresh Vegetables"
+  },
+  {
+    "id": 7,
+    "name": "Ready Foods"
+  },
+  {
+    "id": 8,
+    "name": "Household"
+  },
+  {
+    "id": 9,
+    "name": "Beauty & Cosmetics"
+  },
+  {
+    "id": 10,
+    "name": "Office Stationary"
+  },
+  {
+    "id": 11,
+    "name": "Pharma"
+  },
+  {
+    "id": 12,
+    "name": "Fashion"
+  }
+]

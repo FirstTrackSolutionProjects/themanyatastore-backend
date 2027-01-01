@@ -1,0 +1,170 @@
+[
+  {
+    "id": 1,
+    "name": "Basmati Rice 5kg",
+    "price": 499,
+    "regularPrice": 580,
+    "salePrice": 499,
+    "description": "Long-grain aged aromatic basmati rice ideal for everyday meals and biryanis.",
+    "imageUrl": "/images/products/basmati-rice.svg",
+    "categoryId": 1,
+    "category": {
+      "id": 1,
+      "name": "Groceries"
+    }
+  },
+  {
+    "id": 2,
+    "name": "Fresh Full Cream Milk 1L",
+    "price": 65,
+    "regularPrice": 68,
+    "salePrice": 65,
+    "description": "Farm-fresh pasteurized full cream milk rich in calcium and natural goodness.",
+    "imageUrl": "/images/products/fresh-milk.svg",
+    "categoryId": 2,
+    "category": {
+      "id": 2,
+      "name": "Dairy"
+    }
+  },
+  {
+    "id": 3,
+    "name": "Chocolate Chip Cookies 200g",
+    "price": 120,
+    "regularPrice": 150,
+    "salePrice": 120,
+    "description": "Crispy butter cookies generously loaded with dark chocolate chips.",
+    "imageUrl": "/images/products/chocolate-cookies.svg",
+    "categoryId": 3,
+    "category": {
+      "id": 3,
+      "name": "Snacks"
+    }
+  },
+  {
+    "id": 4,
+    "name": "Himalayan Green Tea 100g",
+    "price": 220,
+    "regularPrice": 260,
+    "salePrice": 220,
+    "description": "Antioxidant-rich whole leaf green tea sourced from high-altitude gardens.",
+    "imageUrl": "/images/products/green-tea.svg",
+    "categoryId": 4,
+    "category": {
+      "id": 4,
+      "name": "Beverages"
+    }
+  },
+  {
+    "id": 5,
+    "name": "Artisan Whole Wheat Bread",
+    "price": 55,
+    "regularPrice": 55,
+    "salePrice": null,
+    "description": "Soft, freshly baked 100% whole wheat sandwich loaf with zero preservatives.",
+    "imageUrl": "/images/products/wheat-bread.svg",
+    "categoryId": 5,
+    "category": {
+      "id": 5,
+      "name": "Dessert & Bakery"
+    }
+  },
+  {
+    "id": 6,
+    "name": "Farm Fresh Broccoli 500g",
+    "price": 79,
+    "regularPrice": 95,
+    "salePrice": 79,
+    "description": "Crisp green broccoli florets picked fresh daily for salads and stir-fries.",
+    "imageUrl": "/images/products/fresh-broccoli.svg",
+    "categoryId": 6,
+    "category": {
+      "id": 6,
+      "name": "Fresh Vegetables"
+    }
+  },
+  {
+    "id": 7,
+    "name": "Classic Salted Potato Chips 150g",
+    "price": 50,
+    "regularPrice": 60,
+    "salePrice": 50,
+    "description": "Thin, crunchy kettle-cooked potato chips lightly dusted with sea salt.",
+    "imageUrl": "/images/products/potato-chips.svg",
+    "categoryId": 3,
+    "category": {
+      "id": 3,
+      "name": "Snacks"
+    }
+  },
+  {
+    "id": 8,
+    "name": "Cold-Pressed Orange Juice 1L",
+    "price": 145,
+    "regularPrice": 175,
+    "salePrice": 145,
+    "description": "Refreshing 100% fruit juice with no added sugar or artificial colors.",
+    "imageUrl": "/images/products/orange-juice.svg",
+    "categoryId": 4,
+    "category": {
+      "id": 4,
+      "name": "Beverages"
+    }
+  },
+  {
+    "id": 9,
+    "name": "Organic Toor Dal 1kg",
+    "price": 189,
+    "regularPrice": 215,
+    "salePrice": 189,
+    "description": "Unpolished protein-rich yellow pigeon peas for wholesome daily dals.",
+    "imageUrl": "/images/products/toor-dal.svg",
+    "categoryId": 1,
+    "category": {
+      "id": 1,
+      "name": "Groceries"
+    }
+  },
+  {
+    "id": 10,
+    "name": "Greek Yogurt Classic 400g",
+    "price": 110,
+    "regularPrice": 110,
+    "salePrice": null,
+    "description": "Thick, creamy probiotic Greek yogurt perfect for breakfast bowls and smoothies.",
+    "imageUrl": "/images/products/greek-yogurt.svg",
+    "categoryId": 2,
+    "category": {
+      "id": 2,
+      "name": "Dairy"
+    }
+  },
+  {
+    "id": 11,
+    "name": "Veg Hakka Noodles Meal Bowl",
+    "price": 135,
+    "regularPrice": 160,
+    "salePrice": 135,
+    "description": "Ready-to-eat street-style vegetable Hakka noodles ready in just 3 minutes.",
+    "imageUrl": "/images/products/hakka-noodles.svg",
+    "categoryId": 7,
+    "category": {
+      "id": 7,
+      "name": "Ready Foods"
+    }
+  },
+  {
+    "id": 12,
+    "name": "Lemon Dishwash Liquid 500ml",
+    "price": 99,
+    "regularPrice": 120,
+    "salePrice": 99,
+    "description": "Powerful grease-cutting dishwash gel with fresh natural lemon fragrance.",
+    "imageUrl": "/images/products/dishwash-liquid.svg",
+    "categoryId": 8,
+    "category": {
+      "id": 8,
+      "name": "Household"
+    }
+  }
+]
