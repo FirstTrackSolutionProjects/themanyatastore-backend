@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
+import { ValidationError, UniqueConstraintError } from 'sequelize';
 
 interface HttpError extends Error {
   statusCode?: number;
@@ -18,10 +19,25 @@ export function errorHandler(
   res: Response,
   _next: NextFunction
 ): void {
+  if (err instanceof UniqueConstraintError) {
+    res.status(409).json({
+      error: err.errors[0]?.message || 'A record with this value already exists.',
+    });
+    return;
+  }
+
+  if (err instanceof ValidationError) {
+    res.status(400).json({
+      error: err.errors[0]?.message || 'Invalid input provided.',
+    });
+    return;
+  }
+
   const status = err.statusCode || err.status || 500;
-  console.error('[Error]', err.message);
+  if (status >= 500) {
+    console.error('[Server Error]', err);
+  }
   res.status(status).json({
-    error: status === 500 ? 'Internal Server Error' : err.name || 'Error',
-    message: err.message || 'Something went wrong',
+    error: status === 500 ? 'Internal Server Error' : err.message || 'Request failed',
   });
 }

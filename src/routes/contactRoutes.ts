@@ -1,42 +1,29 @@
 import { Router, type Request, type Response } from 'express';
-import { getNextId, readJson, writeJson } from '../utils/store';
-import type { ContactMessage } from '../types';
+import { ContactMessage } from '../models';
 
 const router = Router();
 
-// GET /api/contact
-router.get('/', (_req: Request, res: Response) => {
-  const messages = readJson<ContactMessage>('contacts.json');
-  res.json(messages);
-});
+// POST /api/contact (public contact form)
+router.post('/', async (req: Request, res: Response, next) => {
+  try {
+    const body = (req.body || {}) as { name?: unknown; email?: unknown; message?: unknown };
+    const name = typeof body.name === 'string' ? body.name.trim() : '';
+    const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+    const message = typeof body.message === 'string' ? body.message.trim() : '';
 
-// POST /api/contact
-router.post('/', (req: Request, res: Response) => {
-  const body = (req.body || {}) as { name?: unknown; email?: unknown; message?: unknown };
-  const name = typeof body.name === 'string' ? body.name.trim() : '';
-  const email = typeof body.email === 'string' ? body.email.trim() : '';
-  const message = typeof body.message === 'string' ? body.message.trim() : '';
+    if (name.length < 2 || !/^\S+@\S+\.\S+$/.test(email) || message.length < 5) {
+      res.status(400).json({ error: 'Please provide a valid name, email, and message.' });
+      return;
+    }
 
-  if (!name || !email || !message) {
-    res.status(400).json({ error: 'name, email, and message are required' });
-    return;
+    const saved = await ContactMessage.create({ name, email, message });
+    res.status(201).json({
+      message: 'Thanks for reaching out. We will get back to you shortly.',
+      id: saved.id,
+    });
+  } catch (err) {
+    next(err);
   }
-
-  const messages = readJson<ContactMessage>('contacts.json');
-  const newMessage: ContactMessage = {
-    id: getNextId(messages),
-    name,
-    email,
-    message,
-    createdAt: new Date().toISOString(),
-  };
-
-  messages.push(newMessage);
-  writeJson('contacts.json', messages);
-  res.status(201).json({
-    message: 'Message received successfully',
-    data: newMessage,
-  });
 });
 
 export default router;

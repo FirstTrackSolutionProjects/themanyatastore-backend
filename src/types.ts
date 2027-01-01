@@ -1,49 +1,30 @@
-export interface Category {
-  id: number;
-  name: string;
-}
+export type UserRole = 'customer' | 'partner' | 'super_admin';
+export type PartnerApprovalStatus = 'pending' | 'approved' | 'suspended';
+export type OrderStatus = 'placed' | 'confirmed' | 'packed' | 'shipped' | 'delivered' | 'cancelled';
+export type TicketStatus = 'open' | 'in_progress' | 'resolved' | 'closed';
+export type TicketPriority = 'low' | 'medium' | 'high';
+export type TicketCategory = 'product' | 'payout' | 'order' | 'technical' | 'other';
 
-export interface Product {
-  id: number;
-  name: string;
-  price: number;
-  regularPrice?: number | null;
-  salePrice?: number | null;
-  description?: string;
-  imageUrl?: string | null;
-  categoryId?: number | null;
-  category?: Category | null;
-}
-
-export interface OrderItemInput {
-  productId?: number;
-  product?: { id?: number };
-  quantity: number;
-}
-
-export interface OrderItem {
-  productId: number;
-  name: string;
-  unitPrice: number;
-  quantity: number;
-  lineTotal: number;
-}
-
-export interface Order {
-  id: number;
-  status: string;
-  customer: Record<string, unknown> | null;
-  items: OrderItem[];
-  subtotal: number;
-  deliveryFee: number;
-  total: number;
-  createdAt: string;
-}
-
-export interface ContactMessage {
+export interface AuthUser {
   id: number;
   name: string;
   email: string;
-  message: string;
-  createdAt: string;
+  role: UserRole;
+  phone?: string | null;
+  profileImageUrl?: string | null;
+  referralCode?: string | null;
+  rewardPoints?: number;
+  partnerProfile?: {
+    id: number;
+    businessName: string;
+    approvalStatus: PartnerApprovalStatus;
+  } | null;
+}
+
+declare global {
+  namespace Express {
+    interface Request {
+      user?: AuthUser;
+    }
+  }
 }

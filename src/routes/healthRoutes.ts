@@ -1,22 +1,27 @@
 import { Router, type Request, type Response } from 'express';
-import { readJson } from '../utils/store';
-import type { Category, Product } from '../types';
+import { sequelize } from '../config/database';
+import { Category, Product } from '../models';
 
 const router = Router();
 
-router.get('/', (_req: Request, res: Response) => {
-  const products = readJson<Product>('products.json');
-  const categories = readJson<Category>('categories.json');
-  res.json({
-    status: 'ok',
-    service: 'themanyatastore-backend',
-    uptimeSeconds: Math.floor(process.uptime()),
-    timestamp: new Date().toISOString(),
-    counts: {
-      products: products.length,
-      categories: categories.length,
-    },
-  });
+router.get('/', async (_req: Request, res: Response) => {
+  try {
+    await sequelize.authenticate();
+    const [products, categories] = await Promise.all([Product.count(), Category.count()]);
+    res.json({
+      status: 'ok',
+      database: 'connected',
+      uptimeSeconds: Math.floor(process.uptime()),
+      timestamp: new Date().toISOString(),
+      counts: { products, categories },
+    });
+  } catch (err) {
+    res.status(503).json({
+      status: 'error',
+      database: 'disconnected',
+      error: err instanceof Error ? err.message : 'Database connection failed',
+    });
+  }
 });
 
 export default router;
